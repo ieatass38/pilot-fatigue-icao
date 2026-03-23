@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICAO | The Invisible Threat — Pilot Fatigue in SEA Aviation</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #020d1a;
+  --mid-navy: #071a30;
+  --panel: #0d2340;
+  --gold: #c9a84c;
+  --gold-light: #e8c96a;
+  --red-alert: #c0392b;
+  --cyan: #4ecdc4;
+  --text: #d6e4f0;
+  --muted: #6e8faa;
+  --border: rgba(201,168,76,0.2);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Source Sans 3', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ─── HEADER ─── */
+header {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(2,13,26,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 5%;
+  height: 60px;
+}
+.header-logo {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.header-nav {
+  display: flex; gap: 32px; list-style: none;
+}
+.header-nav a {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.3s;
+}
+.header-nav a:hover { color: var(--gold); }
+.status-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 2px;
+  color: var(--red-alert);
+  border: 1px solid var(--red-alert);
+  padding: 3px 8px;
+  animation: pulse-border 2s infinite;
+}
+@keyframes pulse-border {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* ─── HERO ─── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 100px 8% 80px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+.hero-bg-gradient {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 20% 50%, rgba(7,26,48,0.9) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, rgba(192,57,43,0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.2s forwards;
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 900;
+  line-height: 1.05;
+  color: #fff;
+  margin-bottom: 16px;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.4s forwards;
+}
+.hero-title span { color: var(--gold); }
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: var(--muted);
+  max-width: 600px;
+  margin-bottom: 48px;
+  font-weight: 300;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.6s forwards;
+}
+
+.hero-stat-row {
+  display: flex; gap: 40px; flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.8s 0.8s forwards;
+}
+.hero-stat {
+  display: flex; flex-direction: column;
+  border-left: 3px solid var(--gold);
+  padding-left: 20px;
+}
+.hero-stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  line-height: 1;
+}
+.hero-stat-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.scroll-cue {
+  position: absolute; bottom: 40px; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  animation: bounceY 2s infinite;
+}
+.scroll-cue::after {
+  content: '';
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+}
+@keyframes bounceY {
+  0%,100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ─── SECTION SHARED ─── */
+section { padding: 100px 8%; }
+.section-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 24px;
+  line-height: 1.2;
+}
+.section-body {
+  font-size: 1.05rem;
+  color: var(--text);
+  max-width: 700px;
+  margin-bottom: 40px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─── COMPLIANCE GAP SECTION ─── */
+#compliance {
+  background: var(--mid-navy);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.compliance-alert-box {
+  background: rgba(192,57,43,0.08);
+  border: 1px solid rgba(192,57,43,0.4);
+  border-left: 5px solid var(--red-alert);
+  padding: 36px 40px;
+  margin-bottom: 48px;
+  max-width: 820px;
+}
+.compliance-alert-box .alert-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  color: var(--red-alert);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.compliance-alert-box p {
+  font-size: 1.1rem;
+  color: var(--text);
+  font-style: italic;
+}
+.compliance-alert-box cite {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-style: normal;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+/* ─── BAC INTERACTIVE ─── */
+#bac-section {
+  background: var(--navy);
+}
+.bac-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+  max-width: 1100px;
+}
+.bac-explainer p {
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+
+.bac-slider-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 40px;
+  border-radius: 2px;
+}
+.bac-slider-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.bac-hours-display {
+  font-family: 'Playfair Display', serif;
+  font-size: 3.5rem;
+  color: #fff;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.bac-hours-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(201,168,76,0.2);
+  border-radius: 2px;
+  outline: none;
+  margin-bottom: 36px;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  background: var(--gold);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+.bac-result-box {
+  padding: 24px;
+  border-radius: 2px;
+  text-align: center;
+  transition: background 0.5s, border 0.5s;
+}
+.bac-result-box .bac-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  transition: color 0.5s;
+}
+.bac-result-box .bac-val-unit {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 8px 0;
+}
+.bac-result-box .bac-status {
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: color 0.5s;
+  margin-top: 8px;
+}
+.bac-result-box .bac-cite {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.bac-safe { background: rgba(78,205,196,0.07); border: 1px solid rgba(78,205,196,0.3); }
+.bac-warn { background: rgba(201,168,76,0.07); border: 1px solid rgba(201,168,76,0.4); }
+.bac-danger { background: rgba(192,57,43,0.1); border: 1px solid rgba(192,57,43,0.5); }
+
+/* ─── IMPACT BAR CHART ─── */
+#impact {
+  background: var(--mid-navy);
+  border-top: 1px solid var(--border);
+}
+.impact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: start;
+  max-width: 1100px;
+}
+.impact-chart { }
+.impact-row {
+  margin-bottom: 28px;
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.impact-row.visible { opacity: 1; transform: none; }
+.impact-row-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 8px;
+}
+.impact-row-name {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 1.5px;
+  color: var(--text);
+  text-transform: uppercase;
+}
+.impact-row-pct {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  color: var(--gold-light);
+}
+.impact-bar-track {
+  height: 8px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.impact-bar-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--gold), var(--gold-light));
+  transition: width 1.2s cubic-bezier(0.19,1,0.22,1);
+}
+.impact-note {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* ─── SOLUTIONS SECTION ─── */
+#solutions {
+  background: var(--navy);
+}
+.solutions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 48px;
+  max-width: 1100px;
+}
+.solution-card {
+  background: var(--panel);
+  padding: 40px 36px;
+  cursor: pointer;
+  transition: background 0.4s;
+  border-top: 3px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+.solution-card:hover,
+.solution-card.active {
+  background: #112d4e;
+  border-top-color: var(--gold);
+}
+.solution-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: radial-gradient(ellipse at top left, rgba(201,168,76,0.05), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.solution-card:hover::before,
+.solution-card.active::before { opacity: 1; }
+.sol-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  color: var(--gold);
+  margin-bottom: 16px;
+}
+.sol-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  color: #fff;
+  margin-bottom: 16px;
+  line-height: 1.3;
+}
+.sol-preview {
+  font-size: 0.9rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.sol-detail {
+  display: none;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  font-size: 0.92rem;
+  color: var(--text);
+  line-height: 1.7;
+  animation: fadeUp 0.4s forwards;
+}
+.sol-detail.visible { display: block; }
+.sol-detail cite {
+  display: block;
+  margin-top: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  color: var(--muted);
+  font-style: normal;
+}
+.sol-expand {
+  margin-top: 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 2px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+
+/* ─── COLGAN CASE STUDY ─── */
+#colgan {
+  background: var(--mid-navy);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.colgan-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  max-width: 1100px;
+  align-items: center;
+}
+.colgan-number {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(5rem, 12vw, 10rem);
+  font-weight: 900;
+  color: rgba(192,57,43,0.15);
+  line-height: 0.9;
+  position: relative;
+}
+.colgan-number span {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.4rem;
+  color: var(--red-alert);
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.colgan-details h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  color: #fff;
+  margin-bottom: 16px;
+}
+.colgan-details p {
+  font-size: 1rem;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+.colgan-details cite {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+  font-style: normal;
+}
+.colgan-tag {
+  display: inline-block;
+  background: rgba(192,57,43,0.15);
+  border: 1px solid rgba(192,57,43,0.4);
+  color: var(--red-alert);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  margin-bottom: 20px;
+}
+
+/* ─── CTA / CALL TO ACTION ─── */
+#cta {
+  background: var(--navy);
+  text-align: center;
+  padding: 120px 8%;
+  position: relative;
+  overflow: hidden;
+}
+#cta::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, rgba(201,168,76,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.cta-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  color: #fff;
+  max-width: 800px;
+  margin: 0 auto 32px;
+  line-height: 1.15;
+}
+.cta-title em { color: var(--gold); font-style: normal; }
+.cta-body {
+  font-size: 1.1rem;
+  color: var(--muted);
+  max-width: 600px;
+  margin: 0 auto 48px;
+}
+.cta-actions {
+  display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;
+}
+.btn-primary {
+  background: var(--gold);
+  color: var(--navy);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 16px 36px;
+  border: none; cursor: pointer;
+  font-weight: 600;
+  transition: background 0.3s, transform 0.2s;
+  text-decoration: none;
+}
+.btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+.btn-secondary {
+  background: transparent;
+  color: var(--gold);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 15px 36px;
+  border: 1px solid var(--gold);
+  cursor: pointer;
+  transition: background 0.3s;
+  text-decoration: none;
+}
+.btn-secondary:hover { background: rgba(201,168,76,0.08); }
+
+/* ─── FOOTER ─── */
+footer {
+  background: #010a13;
+  border-top: 1px solid var(--border);
+  padding: 60px 8%;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 40px;
+}
+.footer-brand {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  color: var(--gold);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.footer-text {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.footer-heading {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.footer-refs {
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 2;
+}
+.footer-refs li { border-bottom: 1px solid rgba(255,255,255,0.04); padding-bottom: 4px; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .bac-container,
+  .impact-grid,
+  .colgan-inner,
+  .solutions-grid {
+    grid-template-columns: 1fr;
+  }
+  footer { grid-template-columns: 1fr; }
+  .hero-stat-row { gap: 24px; }
+  header .header-nav { display: none; }
+}
+
+/* ─── SCROLL ANIMATIONS ─── */
+.reveal {
+  opacity: 0; transform: translateY(32px);
+  transition: opacity 0.8s, transform 0.8s;
+}
+.reveal.visible { opacity: 1; transform: none; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="header-logo">ICAO · SEA Safety Division</div>
+  <ul class="header-nav">
+    <li><a href="#compliance">The Gap</a></li>
+    <li><a href="#bac-section">The Science</a></li>
+    <li><a href="#impact">Impact</a></li>
+    <li><a href="#solutions">Solutions</a></li>
+  </ul>
+  <div class="status-badge">⬤ SAFETY ALERT ACTIVE</div>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-bg-gradient"></div>
+  <div class="hero-eyebrow">ICAO Strategic Safety Advisory · Southeast Asia</div>
+  <h1 class="hero-title">Compliant<br>Does Not Mean<br><span>Safe.</span></h1>
+  <p class="hero-subtitle">SEA airline management may believe that pilots flying within legal duty hours are adequately rested. The science says otherwise — and the consequences are fatal.</p>
+  <div class="hero-stat-row">
+    <div class="hero-stat">
+      <div class="hero-stat-num">17–19</div>
+      <div class="hero-stat-label">Hours awake = 0.05% BAC equivalent</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">50</div>
+      <div class="hero-stat-label">Lives lost — Colgan Air 2009</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">100%</div>
+      <div class="hero-stat-label">Of those pilots were legally compliant</div>
+    </div>
+  </div>
+  <div class="scroll-cue">Scroll</div>
+</section>
+
+<!-- THE COMPLIANCE GAP -->
+<section id="compliance">
+  <div class="section-label">The Core Problem</div>
+  <h2 class="section-title reveal">Your Pilots Are Flying Drunk —<br>On Paper, They're Fine.</h2>
+  <div class="compliance-alert-box reveal">
+    <div class="alert-tag">⚠ Critical Finding</div>
+    <p>"Significant fatigue levels are documented among pilots operating within legally compliant schedules — regulatory compliance does not guarantee adequate alertness."</p>
+    <cite>— Bendak & Rashid (2020), International Journal of Industrial Ergonomics</cite>
+  </div>
+  <p class="section-body reveal">
+    Regulations such as the FAA's Part 117 and EASA's Flight Time Limitations define safety through fixed numerical thresholds — maximum hours per duty period. But a pilot who slept poorly before a legal shift, crossed three time zones, or is operating during their biological low point is cognitively impaired regardless of whether they've exceeded their duty limit. <strong>The rules measure time. They do not measure the human.</strong>
+  </p>
+  <p class="section-body reveal" style="margin-top:-24px;">
+    For SEA airline management, this is a governance gap — one that carries direct reputational, legal, and operational liability. ICAO's harmonised FRMS framework exists precisely to close it, but it currently operates on a comply-or-explain basis, creating dangerous inconsistency across the region.
+  </p>
+</section>
+
+<!-- BAC INTERACTIVE TOOL -->
+<section id="bac-section">
+  <div class="section-label">The Science — Interactive</div>
+  <h2 class="section-title reveal">How Tired Is Too Tired?</h2>
+  <div class="bac-container">
+    <div class="bac-explainer reveal">
+      <p>Aviation researchers have established a direct equivalency between sleep deprivation and alcohol intoxication. Use the tool to explore how a pilot's cognitive state degrades with extended wakefulness.</p>
+      <p>The critical threshold — <strong>17 to 19 hours of continuous wakefulness</strong> — produces impairment equivalent to a blood alcohol concentration of 0.05%, the legal limit in many jurisdictions.</p>
+      <p style="margin-top:24px; font-size:0.88rem; color:var(--muted);">A pilot completing a legal 14-hour duty period, accounting for a commute and pre-duty preparation, can easily reach this threshold.</p>
+      <div style="margin-top:32px; padding:20px; border:1px solid var(--border); background:rgba(13,35,64,0.5);">
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.65rem; letter-spacing:2px; color:var(--gold); margin-bottom:8px; text-transform:uppercase;">Cognitive Functions Impaired</div>
+        <div style="font-size:0.9rem; color:var(--text); line-height:2;">
+          ✦ Reaction time precision<br>
+          ✦ Working memory capacity<br>
+          ✦ Executive decision-making<br>
+          ✦ Sustained attention (vigilance)<br>
+          ✦ Procedural memory recall
+        </div>
+        <div style="font-family:'IBM Plex Mono',monospace; font-size:0.62rem; color:var(--muted); margin-top:12px;">— O'Hagan et al. (2018), Aerospace Medicine</div>
+      </div>
+    </div>
+    <div class="bac-slider-wrap reveal">
+      <div class="bac-slider-label">Hours Awake</div>
+      <div class="bac-hours-display" id="hoursDisplay">8</div>
+      <div class="bac-hours-sub">Hours of wakefulness</div>
+      <input type="range" id="fatigueSlider" min="6" max="24" value="8" step="1">
+      <div class="bac-result-box bac-safe" id="bacBox">
+        <div class="bac-val" id="bacVal">0.00%</div>
+        <div class="bac-val-unit">BAC Equivalent</div>
+        <div class="bac-status" id="bacStatus">Alert — Within Safe Parameters</div>
+        <div class="bac-cite" id="bacCite">Goode (2003) · Journal of Safety Research</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT CHART -->
+<section id="impact">
+  <div class="section-label">Operational Impact</div>
+  <h2 class="section-title reveal">What Fatigue Erodes</h2>
+  <div class="impact-grid">
+    <div>
+      <p class="section-body" style="margin-bottom:40px;">Sleep-deprived pilots show measurable, statistically significant degradation across every core competency required for safe flight operations. These are not marginal declines — they are impairments commensurate with intoxication.</p>
+      <p style="font-size:0.85rem; color:var(--muted); font-style:italic;">Data synthesised from O'Hagan et al. (2018) and Olaganathan et al. (2021). Percentage figures represent approximate performance degradation relative to rested baseline after 19+ hours of wakefulness.</p>
+    </div>
+    <div class="impact-chart" id="impactChart">
+      <div class="impact-row">
+        <div class="impact-row-label">
+          <span class="impact-row-name">Reaction Time</span>
+          <span class="impact-row-pct">–35%</span>
+        </div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" data-width="35"></div></div>
+        <div class="impact-note">Critical for go-around and emergency response</div>
+      </div>
+      <div class="impact-row">
+        <div class="impact-row-label">
+          <span class="impact-row-name">Sustained Attention</span>
+          <span class="impact-row-pct">–42%</span>
+        </div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" data-width="42"></div></div>
+        <div class="impact-note">Directly linked to missed ATC instructions</div>
+      </div>
+      <div class="impact-row">
+        <div class="impact-row-label">
+          <span class="impact-row-name">Working Memory</span>
+          <span class="impact-row-pct">–28%</span>
+        </div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" data-width="28"></div></div>
+        <div class="impact-note">Affects checklist execution and SOP recall</div>
+      </div>
+      <div class="impact-row">
+        <div class="impact-row-label">
+          <span class="impact-row-name">Decision-Making Quality</span>
+          <span class="impact-row-pct">–40%</span>
+        </div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" data-width="40"></div></div>
+        <div class="impact-note">Manifests as risk underestimation</div>
+      </div>
+      <div class="impact-row">
+        <div class="impact-row-label">
+          <span class="impact-row-name">Procedural Memory</span>
+          <span class="impact-row-pct">–31%</span>
+        </div>
+        <div class="impact-bar-track"><div class="impact-bar-fill" data-width="31"></div></div>
+        <div class="impact-note">Increases likelihood of checklist omissions</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTIONS -->
+<section id="solutions">
+  <div class="section-label">The Way Forward</div>
+  <h2 class="section-title reveal">Three Evidence-Based Interventions</h2>
+  <p class="section-body reveal">The scientific evidence for reform is clear. ICAO recommends three complementary interventions that SEA airlines can implement now — each addressing a different dimension of the fatigue problem.</p>
+  <div class="solutions-grid reveal">
+
+    <div class="solution-card active" onclick="toggleSolution(this)">
+      <div class="sol-num">01 / SYSTEMIC</div>
+      <div class="sol-title">Predictive Fatigue Modelling (FRMS)</div>
+      <div class="sol-preview">Replace blunt duty-hour limits with biomathematical roster assessment.</div>
+      <div class="sol-expand" id="expand-0">▼ READ MORE</div>
+      <div class="sol-detail visible">
+        Fatigue Risk Management Systems use validated biomathematical algorithms to evaluate proposed rosters against circadian rhythm fluctuations, time-zone crossings, and sleep opportunity windows — producing an actual fatigue risk score for each duty period rather than a simple hour count. A transatlantic night flight and a short morning hop may both be "legal," but they carry vastly different fatigue burdens. Lufthansa's FRMS implementation demonstrates that proactive fatigue management is simultaneously a safety investment and a scheduling efficiency tool.
+        <cite>Olaganathan et al. (2021), Journal of Aviation Technology & Engineering</cite>
+      </div>
+    </div>
+
+    <div class="solution-card" onclick="toggleSolution(this)">
+      <div class="sol-num">02 / REAL-TIME</div>
+      <div class="sol-title">Biometric Cockpit Monitoring</div>
+      <div class="sol-preview">Detect impairment before it becomes an incident.</div>
+      <div class="sol-expand" id="expand-1">▼ READ MORE</div>
+      <div class="sol-detail">
+        Eye-tracking sensors detect fatigue-related ocular signatures — reduced saccadic velocity and increased blink latency — as leading indicators of cognitive failure before manual errors occur. Portable Psychomotor Vigilance Task (PVT) devices provide objective pre-flight alertness assessments, replacing unreliable self-reporting. Implementation requires careful calibration of alert thresholds and resolution of data privacy questions with pilot unions before deployment.
+        <cite>O'Hagan et al. (2018), Aerospace Medicine and Human Performance</cite>
+      </div>
+    </div>
+
+    <div class="solution-card" onclick="toggleSolution(this)">
+      <div class="sol-num">03 / RESTORATIVE</div>
+      <div class="sol-title">Controlled Rest & CRC Standards</div>
+      <div class="sol-preview">Ensure rest opportunities are genuinely restorative.</div>
+      <div class="sol-expand" id="expand-2">▼ READ MORE</div>
+      <div class="sol-detail">
+        Strategic planned naps of 20–45 minutes during cruise phase effectively restore alertness for high-workload approach and landing sequences. Standardised protocols addressing nap duration and post-wake recovery periods mitigate sleep inertia risks. Additionally, minimum physiological standards for Crew Rest Compartments — covering bunk dimensions, noise insulation, and light blocking — must be mandated to ensure in-flight rest is genuinely restorative rather than merely an "opportunity."
+        <cite>Wingelaar-Jagt et al. (2021), Frontiers in Physiology</cite>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- COLGAN CASE STUDY -->
+<section id="colgan">
+  <div class="colgan-inner">
+    <div class="colgan-number reveal">
+      50<span>Fatalities</span>
+    </div>
+    <div class="colgan-details reveal">
+      <div class="colgan-tag">Case Study · Regulatory Failure</div>
+      <h3>Colgan Air Flight 3407<br>Buffalo, NY — February 2009</h3>
+      <p>The NTSB investigation identified captain fatigue as a contributing factor. Both pilots had operated within legal flight-duty regulations. The crew had experienced inadequate rest before reporting for duty — a systemic failure that existing regulations were structurally unable to prevent.</p>
+      <p>This disaster catalysed the U.S. Airline Safety and Federal Aviation Extension Act of 2010. For SEA management, the lesson is unambiguous: <strong>waiting for a regional catastrophe before acting is not a risk management strategy.</strong></p>
+      <cite>NTSB (2010) · Aircraft Accident Report AAR-10/01</cite>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <h2 class="cta-title">The Science Is Settled.<br>The Question Is <em>Leadership.</em></h2>
+  <p class="cta-body">ICAO calls on SEA airline management to transition from compliance-based to risk-based fatigue oversight. The tools exist. The evidence is clear. What is required now is the institutional will to act.</p>
+  <div class="cta-actions">
+    <a href="#solutions" class="btn-primary">View FRMS Solutions →</a>
+    <a href="#compliance" class="btn-secondary">Review the Evidence</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-brand">ICAO · SEA Human Factors</div>
+    <p class="footer-text">Strategic Safety Advisory issued by the ICAO Southeast Asia Regional Office. This microsite communicates key findings from current aviation fatigue research to airline management audiences.</p>
+    <p class="footer-text" style="margin-top:16px;">Research synthesis by <strong style="color:var(--gold);">Sudhir Pitale Sandeep</strong> · Embry-Riddle Aeronautical University</p>
+  </div>
+  <div>
+    <div class="footer-heading">Research References</div>
+    <ul class="footer-refs">
+      <li>Bendak & Rashid (2020) · Int'l Journal of Industrial Ergonomics</li>
+      <li>Goode (2003) · Journal of Safety Research</li>
+      <li>NTSB (2010) · Accident Report AAR-10/01</li>
+      <li>O'Hagan et al. (2018) · Aerospace Medicine & Human Performance</li>
+      <li>Olaganathan et al. (2021) · Journal of Aviation Technology</li>
+      <li>Wingelaar-Jagt et al. (2021) · Frontiers in Physiology</li>
+    </ul>
+  </div>
+  <div>
+    <div class="footer-heading">Key Takeaways</div>
+    <p class="footer-text">1. Legal compliance ≠ physiological safety.</p>
+    <p class="footer-text" style="margin-top:10px;">2. Fatigue impairment is equivalent to intoxication at 17–19 hrs awake.</p>
+    <p class="footer-text" style="margin-top:10px;">3. FRMS, biometric monitoring, and standardised rest can close the gap.</p>
+    <p class="footer-text" style="margin-top:24px; font-size:0.75rem; opacity:0.5;">© 2026 · ENGL 123 Academic Submission</p>
+  </div>
+</footer>
+
+<script>
+// BAC SLIDER
+const slider = document.getElementById('fatigueSlider');
+const hoursDisplay = document.getElementById('hoursDisplay');
+const bacVal = document.getElementById('bacVal');
+const bacStatus = document.getElementById('bacStatus');
+const bacBox = document.getElementById('bacBox');
+
+function calcBAC(hours) {
+  if (hours <= 12) return 0;
+  if (hours <= 16) return ((hours - 12) / 4) * 0.03;
+  if (hours <= 19) return 0.03 + ((hours - 16) / 3) * 0.02;
+  return 0.05 + ((hours - 19) / 5) * 0.03;
+}
+
+function updateBAC() {
+  const h = parseInt(slider.value);
+  hoursDisplay.textContent = h;
+  const bac = calcBAC(h);
+  bacVal.textContent = bac.toFixed(3) + '%';
+
+  bacBox.className = 'bac-result-box';
+  if (bac === 0) {
+    bacBox.classList.add('bac-safe');
+    bacVal.style.color = '#4ecdc4';
+    bacStatus.textContent = 'Alert — Within Safe Parameters';
+    bacStatus.style.color = '#4ecdc4';
+  } else if (bac < 0.03) {
+    bacBox.classList.add('bac-warn');
+    bacVal.style.color = '#e8c96a';
+    bacStatus.textContent = 'Caution — Fatigue Beginning to Accumulate';
+    bacStatus.style.color = '#e8c96a';
+  } else if (bac < 0.05) {
+    bacBox.classList.add('bac-warn');
+    bacVal.style.color = '#e07b3a';
+    bacStatus.textContent = 'Warning — Significant Cognitive Impairment';
+    bacStatus.style.color = '#e07b3a';
+  } else {
+    bacBox.classList.add('bac-danger');
+    bacVal.style.color = '#c0392b';
+    bacStatus.textContent = '⚠ CRITICAL — Equivalent to Legal Intoxication Limit';
+    bacStatus.style.color = '#c0392b';
+  }
+}
+
+slider.addEventListener('input', updateBAC);
+updateBAC();
+
+// SOLUTIONS TOGGLE
+function toggleSolution(card) {
+  const detail = card.querySelector('.sol-detail');
+  const expand = card.querySelector('.sol-expand');
+  const isActive = card.classList.contains('active');
+
+  document.querySelectorAll('.solution-card').forEach(c => {
+    c.classList.remove('active');
+    c.querySelector('.sol-detail').classList.remove('visible');
+    c.querySelector('.sol-expand').textContent = '▼ READ MORE';
+  });
+
+  if (!isActive) {
+    card.classList.add('active');
+    detail.classList.add('visible');
+    expand.textContent = '▲ CLOSE';
+  }
+}
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      if (entry.target.classList.contains('impact-row')) {
+        const fill = entry.target.querySelector('.impact-bar-fill');
+        setTimeout(() => {
+          fill.style.width = fill.dataset.width + '%';
+        }, 100);
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal, .impact-row').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
